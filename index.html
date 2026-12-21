@@ -3,42 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Бонусный клуб</title>
+<title>DoverenStore | Бонусный клуб</title>
 <style>
-  * { box-sizing: border-box; font-family: sans-serif; }
-  body { background: #09150e; color: #e2f5ea; margin: 0; padding: 16px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-  .card { background: #112419; border: 1px solid #1e4630; border-radius: 16px; padding: 20px; width: 100%; max-width: 440px; margin-bottom: 16px; }
-  h1, h2 { margin-top: 0; color: #4ade80; text-align: center; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: radial-gradient(circle at top, #123524 0%, #060f0a 75%); color: #ecfdf5; margin: 0; padding: 16px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; position: relative; }
+  body::before { content: "@doverenstore"; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-25deg); font-size: 13vw; font-weight: 900; color: rgba(74, 222, 128, 0.04); pointer-events: none; z-index: 0; white-space: nowrap; }
+  .card { position: relative; z-index: 1; background: rgba(15, 34, 24, 0.92); backdrop-filter: blur(10px); border: 1px solid #22543a; border-radius: 20px; padding: 22px; width: 100%; max-width: 440px; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(34, 197, 94, 0.12); margin-bottom: 16px; }
+  h1, h2 { margin-top: 0; background: linear-gradient(90deg, #4ade80, #a7f3d0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; font-weight: 800; }
   p { color: #a7c9b6; font-size: 14px; line-height: 1.5; text-align: center; }
-  input { width: 100%; padding: 12px; margin: 8px 0 14px; border-radius: 10px; border: 1px solid #26593d; background: #0a1810; color: #fff; font-size: 15px; }
-  button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #22c55e; color: #05140b; font-weight: bold; font-size: 15px; cursor: pointer; }
-  button:disabled { background: #1f3b2c; color: #5c806c; }
-  .btn-sec { background: #193827; color: #86efac; margin-top: 8px; }
+  input, textarea { width: 100%; padding: 13px; margin: 8px 0 14px; border-radius: 12px; border: 1px solid #2b6647; background: #08140d; color: #fff; font-size: 15px; outline: none; resize: none; }
+  button { width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, #22c55e, #16a34a); color: #04130a; font-weight: 800; font-size: 15px; cursor: pointer; transition: 0.2s; }
+  button:disabled { background: #1c3326; color: #527562; cursor: not-allowed; }
+  .btn-sec { background: #163323; color: #86efac; margin-top: 8px; border: 1px solid #234d36; }
+  .btn-idea { background: linear-gradient(135deg, #34d399, #059669); color: #022c22; margin-top: 10px; }
   .btn-red { background: #dc2626; color: #fff; }
-  .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; display: inline-block; margin: 4px 4px 0 0; }
+  .btn-sm { padding: 8px 12px; font-size: 12px; width: auto; display: inline-block; margin: 4px 4px 0 0; }
   .hidden { display: none !important; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
-  .stat-box { background: #0a1810; border: 1px solid #1e4630; border-radius: 12px; padding: 12px; text-align: center; }
-  .stat-val { font-size: 22px; font-weight: bold; color: #4ade80; }
+  .stat-box { background: #08140d; border: 1px solid #1e4630; border-radius: 14px; padding: 12px; text-align: center; }
+  .stat-val { font-size: 24px; font-weight: 800; color: #4ade80; }
   .stat-lbl { font-size: 12px; color: #86efac; }
-  .wheel-wrap { position: relative; width: 260px; height: 260px; margin: 18px auto; }
-  .pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid #fbbf24; z-index: 10; }
-  canvas { width: 100%; height: 100%; border-radius: 50%; border: 4px solid #22c55e; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
-  .coupon { background: #0d2919; border: 2px dashed #4ade80; border-radius: 12px; padding: 14px; text-align: center; margin-top: 14px; }
-  .code { font-size: 22px; font-weight: bold; color: #fbbf24; letter-spacing: 2px; margin: 6px 0; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-  .tab { flex: 1; padding: 9px 4px; font-size: 12px; background: #0a1810; color: #86efac; border: 1px solid #1e4630; border-radius: 8px; text-align: center; cursor: pointer; }
+  .wheel-wrap { position: relative; width: 270px; height: 270px; margin: 20px auto; }
+  .pointer { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid #fbbf24; z-index: 10; }
+  canvas#wheel { width: 100%; height: 100%; border-radius: 50%; border: 5px solid #22c55e; box-shadow: 0 0 25px rgba(34, 197, 94, 0.4); transition: transform 4.5s cubic-bezier(0.15, 0.65, 0.1, 1); }
+  canvas#confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+  .coupon { background: #091f13; border: 2px dashed #4ade80; border-radius: 14px; padding: 14px; text-align: center; margin-top: 14px; }
+  .code { font-size: 24px; font-weight: 900; color: #fbbf24; letter-spacing: 2px; margin: 6px 0; }
+  .idea-box { background: #08140d; border: 1px solid #34d399; border-radius: 14px; padding: 14px; margin-top: 12px; text-align: center; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { flex: 1; padding: 9px 4px; font-size: 11px; background: #08140d; color: #86efac; border: 1px solid #1e4630; border-radius: 8px; text-align: center; cursor: pointer; min-width: 70px; }
   .tab.active { background: #22c55e; color: #05140b; font-weight: bold; }
-  .item { background: #0a1810; border: 1px solid #1e4630; border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
-  .footer { color: #3b6e52; font-size: 12px; margin-top: auto; padding: 12px; cursor: pointer; }
+  .item { background: #08140d; border: 1px solid #1e4630; border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+  .footer { position: relative; z-index: 1; color: #4ade80; font-size: 12px; margin-top: auto; padding: 14px; text-align: center; }
+  .footer a { color: #86efac; text-decoration: none; font-weight: bold; }
 </style>
 </head>
 <body>
+<canvas id="confetti"></canvas>
   <div id="s-login" class="card">
-    <h1>🍀 Бонусный клуб</h1>
-    <p>Введите ваш ник на FunPay, чтобы проверить статус постоянного покупателя и забрать скидку на повторный заказ.</p>
+    <h1>🍀 DoverenStore Club</h1>
+    <p>Введите ваш ник на FunPay, чтобы проверить статус покупателя, покрутить рулетку и забрать скидку до <b>20%</b>!</p>
     <input type="text" id="in-nick" placeholder="Ваш ник на FunPay...">
-    <button onclick="loginUser()">Войти / Проверить статус</button>
+    <button onclick="loginUser()">Войти в кабинет ✅</button>
   </div>
 
   <div id="s-status" class="card hidden">
@@ -52,20 +58,31 @@
     <h2>💚 Привет, <span id="u-nick"></span>!</h2>
     <div class="stats">
       <div class="stat-box"><div class="stat-val" id="u-ord">0</div><div class="stat-lbl">Заказов</div></div>
-      <div class="stat-box"><div class="stat-val" id="u-spin">0</div><div class="stat-lbl">Рулеток</div></div>
+      <div class="stat-box"><div class="stat-val" id="u-spin">0</div><div class="stat-lbl">Попыток</div></div>
     </div>
+
     <div id="c-box" class="coupon hidden">
-      <div style="font-size:13px;color:#86efac;">🎉 Скидка на следующий заказ: <b id="c-disc"></b></div>
+      <div style="font-size:13px;color:#86efac;">🎉 Ваша скидка на следующий заказ: <b id="c-disc" style="font-size:16px;"></b></div>
       <div class="code" id="c-code">FP-0000</div>
+      <button class="btn-sm" id="copy-btn" onclick="copyCode()" style="margin-bottom:6px;">📋 Скопировать купон</button>
       <div style="font-size:12px;color:#a7c9b6;" id="c-time"></div>
-      <div style="font-size:11px;color:#86efac;margin-top:6px;">Напишите этот код продавцу перед оплатой на FunPay</div>
+      <div style="font-size:11px;color:#86efac;margin-top:4px;">Отправьте код продавцу перед оплатой на FunPay</div>
     </div>
+
     <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="300" height="300"></canvas></div>
     <button id="btn-spin" onclick="spinWheel()">🎰 Крутить рулетку!</button>
+
+    <button class="btn-idea" onclick="toggleIdea()">💡 Предложить улучшение</button>
+    <div id="idea-panel" class="idea-box hidden">
+      <div style="font-size:14px; font-weight:bold; color:#34d399; margin-bottom:4px;">Есть идея для магазина или сайта?</div>
+      <div style="font-size:12px; color:#a7c9b6; margin-bottom:6px;">За лучшие предложения продавец может подарить дополнительную прокрутку!</div>
+      <textarea id="idea-text" rows="3" placeholder="Напишите ваше предложение..."></textarea>
+      <button id="btn-idea-send" onclick="sendIdea()">Отправить идею 🚀</button>
+    </div>
+
     <button class="btn-sec" onclick="loginUser()">🔄 Обновить данные</button>
     <button class="btn-sec" onclick="logout()">⬅ Сменить ник</button>
   </div>
-
   <div id="s-adm-in" class="card hidden">
     <h2>🔐 Вход для продавца</h2>
     <input type="text" id="a-log" placeholder="Логин">
@@ -74,10 +91,11 @@
     <button class="btn-sec" onclick="show('s-login')">⬅ Назад</button>
   </div>
 
-  <div id="s-adm" class="card hidden" style="max-width:520px;">
+  <div id="s-adm" class="card hidden" style="max-width:540px;">
     <h2>⚡ Панель управления</h2>
     <div class="tabs">
       <div class="tab active" id="t-new" onclick="swTab('new')">🟡 Новые (<span id="n-new">0</span>)</div>
+      <div class="tab" id="t-idea" onclick="swTab('idea')">💡 Идеи (<span id="n-idea">0</span>)</div>
       <div class="tab" id="t-act" onclick="swTab('act')">🔥 Купоны (<span id="n-act">0</span>)</div>
       <div class="tab" id="t-all" onclick="swTab('all')">👥 База (<span id="n-all">0</span>)</div>
     </div>
@@ -86,18 +104,49 @@
     <button class="btn-sec" onclick="show('s-login')">⬅ Выйти из админки</button>
   </div>
 
-  <div class="footer" onclick="show('s-adm-in')">Панель продавца</div>
+  <div class="footer">
+    Наш Telegram: <a href="https://t.me" target="_blank">@doverenstore</a> | <span onclick="show('s-adm-in')" style="cursor:pointer; text-decoration:underline; color:#3b6e52;">Админка</span>
+  </div>
+
 <script>
   var DB_HOST = "fp-shop-743d5-default-rtdb." + "firebaseio.com";
-  function dbUrl(path) { return "https://" + DB_HOST + "/users" + (path ? "/" + path : "") + ".json"; }
-  function dbGet(path) { return fetch(dbUrl(path)).then(function(r) { return r.json(); }); }
-  function dbSet(path, data) { return fetch(dbUrl(path), { method: "PUT", body: JSON.stringify(data) }).then(function(r) { return r.json(); }); }
-  function dbUpd(path, data) { return fetch(dbUrl(path), { method: "PATCH", body: JSON.stringify(data) }).then(function(r) { return r.json(); }); }
-  function dbDel(path) { return fetch(dbUrl(path), { method: "DELETE" }); }
+  function dbUrl(p) { return "https://" + DB_HOST + "/users" + (p ? "/" + p : "") + ".json"; }
+  function dbGet(p) { return fetch(dbUrl(p)).then(function(r) { return r.json(); }); }
+  function dbSet(p, d) { return fetch(dbUrl(p), { method: "PUT", body: JSON.stringify(d) }).then(function(r) { return r.json(); }); }
+  function dbUpd(p, d) { return fetch(dbUrl(p), { method: "PATCH", body: JSON.stringify(d) }).then(function(r) { return r.json(); }); }
+  function dbDel(p) { return fetch(dbUrl(p), { method: "DELETE" }); }
 
-  var sectors = new Array(5, 7, 8, 9, 10, 10, 11, 12, 14, 15);
-  var colors = ['#15803d','#166534','#22c55e','#14532d','#16a34a','#15803d','#166534','#eab308','#14532d','#16a34a'];
-  var curUser = null, curRot = 0, allData = {}, curTab = 'new';
+  var sectors = new Array(1, 3, 5, 7, 8, 9, 10, 12, 15, 0, 20, 0);
+  var weights = new Array(8, 10, 15, 15, 12, 10, 10, 6, 4, 5, 5, 5);
+  var colors = new Array('#14532d','#166534','#15803d','#16a34a','#22c55e','#15803d','#166534','#059669','#0d9488','#374151','#eab308','#374151');
+  var curUser = null, curRot = 0, allData = {}, curTab = 'new', audioCtx = null;
+
+  function playTone(f, t, d, v) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = t; o.frequency.setValueAtTime(f, audioCtx.currentTime);
+      g.gain.setValueAtTime(v || 0.1, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch (e) {}
+  }
+  function soundWin() { playTone(523,'triangle',0.15,0.15); setTimeout(function(){playTone(659,'triangle',0.15,0.15);},120); setTimeout(function(){playTone(784,'triangle',0.35,0.2);},240); }
+  function soundLose() { playTone(300,'sawtooth',0.2,0.1); setTimeout(function(){playTone(220,'sawtooth',0.35,0.1);},180); }
+  function launchConfetti() {
+    var c = document.getElementById('confetti'), ctx = c.getContext('2d');
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    var parts = new Array();
+    var cols = new Array('#4ade80','#fbbf24','#22c55e','#ffffff');
+    for (var i = 0; i < 90; i++) parts.push({ x: Math.random()*c.width, y: -20, r: Math.random()*6+4, d: Math.random()*5+3, col: cols[Math.floor(Math.random()*4)] });
+    var fr = 0;
+    function anim() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (var i = 0; i < parts.length; i++) { var p = parts[i]; p.y += p.d; p.x += Math.sin(p.y * 0.03) * 2; ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.r, p.r); }
+      fr++; if (fr < 140) requestAnimationFrame(anim); else ctx.clearRect(0, 0, c.width, c.height);
+    }
+    anim();
+  }
 
   function drawWheel() {
     var c = document.getElementById('wheel'); if (!c) return;
@@ -107,19 +156,26 @@
       var ang = i * arc;
       ctx.beginPath(); ctx.fillStyle = colors[i]; ctx.moveTo(150, 150);
       ctx.arc(150, 150, 148, ang, ang + arc); ctx.lineTo(150, 150); ctx.fill();
+      ctx.strokeStyle = "#060f0a"; ctx.lineWidth = 2; ctx.stroke();
       ctx.save(); ctx.translate(150, 150); ctx.rotate(ang + arc / 2);
-      ctx.fillStyle = "#fff"; ctx.font = "bold 18px sans-serif";
-      ctx.fillText(sectors[i] + "%", 75, 6); ctx.restore();
+      ctx.fillStyle = sectors[i] === 20 ? "#000" : "#fff"; ctx.font = "bold 15px sans-serif";
+      ctx.fillText(sectors[i] === 0 ? "ПУСТО" : sectors[i] + "%", 72, 5); ctx.restore();
     }
   }
   drawWheel();
 
   function show(id) {
-    ['s-login','s-status','s-cab','s-adm-in','s-adm'].forEach(function(x) { document.getElementById(x).classList.add('hidden'); });
+    var ids = new Array('s-login','s-status','s-cab','s-adm-in','s-adm');
+    for (var i = 0; i < ids.length; i++) document.getElementById(ids[i]).classList.add('hidden');
     document.getElementById(id).classList.remove('hidden');
   }
-
   function logout() { localStorage.removeItem('fp_nick'); curUser = null; show('s-login'); }
+  function toggleIdea() { document.getElementById('idea-panel').classList.toggle('hidden'); }
+  function copyCode() {
+    navigator.clipboard.writeText(document.getElementById('c-code').innerText);
+    var b = document.getElementById('copy-btn'); b.innerText = "✅ Скопировано!";
+    setTimeout(function(){ b.innerText = "📋 Скопировать купон"; }, 2000);
+  }
 
   function loginUser() {
     var nick = document.getElementById('in-nick').value.trim();
@@ -128,18 +184,17 @@
     localStorage.setItem('fp_nick', nick);
     dbGet(key).then(function(data) {
       if (!data) {
-        var u = { nick: nick, status: 'pending', orders: 0, spins: 0, coupon: null };
+        var u = { nick: nick, status: 'pending', orders: 0, spins: 0, coupon: null, idea: "" };
         dbSet(key, u).then(function() { renderUser(u); });
-      } else if (data.error) {
-        alert("Ошибка базы: включите Test Mode в Realtime Database!");
       } else { renderUser(data); }
-    }).catch(function() { alert("Не удалось связаться с базой Firebase!"); });
+    });
   }
-   function renderUser(u) {
+
+  function renderUser(u) {
     curUser = u;
     if (u.status === 'pending') {
       document.getElementById('st-title').innerText = "⏳ Заявка на проверке";
-      document.getElementById('st-desc').innerText = "Ник " + u.nick + " впервые на сайте! Продавец проверит ваш первый заказ на FunPay. После подтверждения откроется рулетка.";
+      document.getElementById('st-desc').innerText = "Ник " + u.nick + " впервые на сайте! Продавец проверит ваш первый заказ на FunPay.";
       show('s-status');
     } else if (u.status === 'rejected') {
       document.getElementById('st-title').innerText = "❌ Доступ закрыт";
@@ -157,84 +212,7 @@
         document.getElementById('c-time').innerText = "Осталось ~" + Math.ceil((u.coupon.exp - Date.now()) / 3600000) + " ч.";
       } else { cb.classList.add('hidden'); }
       sb.disabled = u.spins <= 0;
-      sb.innerText = u.spins > 0 ? "🎰 Крутить рулетку!" : "🔒 Прокрутка использована";
+      sb.innerText = u.spins > 0 ? "🎰 Крутить рулетку!" : "🔒 Нет доступных попыток";
       show('s-cab');
     }
   }
-
-  function spinWheel() {
-    if (!curUser || curUser.spins <= 0) return;
-    document.getElementById('btn-spin').disabled = true;
-    var idx = Math.floor(Math.random() * sectors.length);
-    var disc = sectors[idx], deg = 360 / sectors.length;
-    curRot += 1800 + (270 - (idx * deg + deg / 2));
-    document.getElementById('wheel').style.transform = "rotate(" + curRot + "deg)";
-    var code = "FP-" + Math.floor(1000 + Math.random() * 9000);
-    var key = curUser.nick.toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, '_');
-    setTimeout(function() {
-      var upd = { spins: 0, coupon: { code: code, disc: disc, exp: Date.now() + 86400000 } };
-      dbUpd(key, upd).then(function() {
-        curUser.spins = 0; curUser.coupon = upd.coupon;
-        alert("🎉 Скидка " + disc + "%! Ваш купон: " + code);
-        renderUser(curUser);
-      });
-    }, 4100);
-  }
-
-  function loginAdm() {
-    if (document.getElementById('a-log').value.trim() === 'doverenzms' && document.getElementById('a-pas').value.trim() === 'pro020202') {
-      show('s-adm'); loadAdm();
-    } else { alert("Неверный логин или пароль!"); }
-  }
-
-  function loadAdm() {
-    dbGet("").then(function(data) { allData = (data && !data.error) ? data : {}; renAdm(); });
-  }
-
-  function swTab(t) {
-    curTab = t;
-    ['new','act','all'].forEach(function(x) { document.getElementById('t-' + x).classList.remove('active'); });
-    document.getElementById('t-' + t).classList.add('active');
-    loadAdm();
-  }
-
-  function renAdm() {
-    var list = document.getElementById('a-list'), srch = document.getElementById('a-srch').value.toLowerCase();
-    list.innerHTML = ''; var cN = 0, cA = 0, cAll = 0;
-    for (var k in allData) {
-      var u = allData[k]; if (!u || !u.nick) continue;
-      var hasC = u.coupon && u.coupon.exp > Date.now();
-      if (u.status === 'pending') cN++;
-      if (hasC) cA++;
-      if (u.status === 'approved') cAll++;
-      if (srch && u.nick.toLowerCase().indexOf(srch) === -1) continue;
-      if ((curTab === 'new' && u.status !== 'pending') || (curTab === 'act' && !hasC) || (curTab === 'all' && u.status !== 'approved')) continue;
-      var d = document.createElement('div'); d.className = 'item';
-      if (curTab === 'new') {
-        d.innerHTML = "<div>👤 Ник: <b>" + u.nick + "</b> (Впервые)</div><div style='margin-top:8px;'><button class='btn-sm' onclick=\"admAct('ok','" + k + "')\">✅ Подтвердить</button><button class='btn-sm btn-red' onclick=\"admAct('no','" + k + "')\">❌ Отклонить</button></div>";
-      } else if (curTab === 'act') {
-        d.innerHTML = "<div>👤 Ник: <b>" + u.nick + "</b> | Заказов: <b>" + u.orders + "</b></div><div style='margin:6px 0;color:#fbbf24;'>🎟 Купон: <b>" + u.coupon.code + "</b> — Скидка: <b>" + u.coupon.disc + "%</b></div><button class='btn-sm' onclick=\"admAct('done','" + k + "'," + u.orders + ")\">✅ Заказ выполнен (+1)</button>";
-      } else {
-        d.innerHTML = "<div>👤 Ник: <b>" + u.nick + "</b> | Заказов: <b>" + u.orders + "</b></div><div style='margin-top:8px;'><button class='btn-sm' onclick=\"admAct('done','" + k + "'," + u.orders + ")\">➕ +1 заказ</button><button class='btn-sm btn-red' onclick=\"admAct('del','" + k + "')\">🗑 Удалить</button></div>";
-      }
-      list.appendChild(d);
-    }
-    document.getElementById('n-new').innerText = cN; document.getElementById('n-act').innerText = cA; document.getElementById('n-all').innerText = cAll;
-    if (!list.innerHTML) list.innerHTML = '<p>Пусто</p>';
-  }
-
-  function admAct(type, k, ord) {
-    var p = Promise.resolve();
-    if (type === 'ok') p = dbUpd(k, { status: 'approved', orders: 1, spins: 1 });
-    if (type === 'no') p = dbUpd(k, { status: 'rejected' });
-    if (type === 'done') p = dbUpd(k, { orders: (ord || 1) + 1, spins: 1, coupon: null });
-    if (type === 'del' && confirm("Удалить?")) p = dbDel(k);
-    p.then(function() { setTimeout(loadAdm, 300); });
-  }
-
-  var saved = localStorage.getItem('fp_nick');
-  if (saved) document.getElementById('in-nick').value = saved;
-</script>
-</body>
-</html>
-

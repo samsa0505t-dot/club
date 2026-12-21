@@ -116,9 +116,10 @@
   function dbUpd(p, d) { return fetch(dbUrl(p), { method: "PATCH", body: JSON.stringify(d) }).then(function(r) { return r.json(); }); }
   function dbDel(p) { return fetch(dbUrl(p), { method: "DELETE" }); }
 
-  var sectors = new Array(1, 3, 5, 7, 8, 9, 10, 12, 15, 0, 20, 0);
-  var weights = new Array(8, 10, 15, 15, 12, 10, 10, 6, 4, 5, 5, 5);
-  var colors = new Array('#14532d','#166534','#15803d','#16a34a','#22c55e','#15803d','#166534','#059669','#0d9488','#374151','#eab308','#374151');
+    var sectors = new Array(8, 1, 12, 5, 15, 3, 10, 7, 9, 0, 20, 0);
+  var weights = new Array(12, 8, 6, 15, 4, 10, 10, 15, 10, 5, 5, 5);
+  var colors = new Array('#15803d','#14532d','#059669','#166534','#0d9488','#14532d','#16a34a','#15803d','#166534','#374151','#eab308','#374151');
+
   var curUser = null, curRot = 0, allData = {}, curTab = 'new', audioCtx = null;
 
   function playTone(f, t, d, v) {
@@ -238,8 +239,9 @@
     if (!curUser || curUser.spins <= 0) return;
     document.getElementById('btn-spin').disabled = true;
     var idx = getWeightedIndex(), disc = sectors[idx], deg = 360 / sectors.length;
-    curRot += 2160 + (270 - (idx * deg + deg / 2));
-    document.getElementById('wheel').style.transform = "rotate(" + curRot + "deg)";
+        var stopDeg = (270 - (idx * deg + deg / 2) + 360) % 360;
+    curRot = curRot - (curRot % 360) + 2160 + stopDeg;
+document.getElementById('wheel').style.transform = "rotate(" + curRot + "deg)";
     var ticks = 0, tickInt = setInterval(function() { playTone(600,'sine',0.04,0.06); ticks++; if (ticks > 28) clearInterval(tickInt); }, 140);
     var key = curUser.nick.toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, '_');
     setTimeout(function() {

@@ -3,254 +3,233 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Бонусный клуб покупателей</title>
+<title>Бонусный клуб</title>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 <style>
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; font-family: sans-serif; }
   body { background: #09150e; color: #e2f5ea; margin: 0; padding: 16px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-  .card { background: #112419; border: 1px solid #1e4630; border-radius: 16px; padding: 20px; width: 100%; max-width: 440px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); margin-bottom: 16px; }
-  h1, h2, h3 { margin-top: 0; color: #4ade80; text-align: center; }
+  .card { background: #112419; border: 1px solid #1e4630; border-radius: 16px; padding: 20px; width: 100%; max-width: 440px; margin-bottom: 16px; }
+  h1, h2 { margin-top: 0; color: #4ade80; text-align: center; }
   p { color: #a7c9b6; font-size: 14px; line-height: 1.5; text-align: center; }
-  input { width: 100%; padding: 12px 14px; margin: 8px 0 14px; border-radius: 10px; border: 1px solid #26593d; background: #0a1810; color: #fff; font-size: 15px; outline: none; }
-  input:focus { border-color: #4ade80; }
-  button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #22c55e; color: #05140b; font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.2s; }
-  button:hover { background: #4ade80; }
-  button:disabled { background: #1f3b2c; color: #5c806c; cursor: not-allowed; }
-  .btn-secondary { background: #193827; color: #86efac; margin-top: 8px; }
-  .btn-danger { background: #dc2626; color: #fff; }
+  input { width: 100%; padding: 12px; margin: 8px 0 14px; border-radius: 10px; border: 1px solid #26593d; background: #0a1810; color: #fff; font-size: 15px; }
+  button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #22c55e; color: #05140b; font-weight: bold; font-size: 15px; cursor: pointer; }
+  button:disabled { background: #1f3b2c; color: #5c806c; }
+  .btn-sec { background: #193827; color: #86efac; margin-top: 8px; }
+  .btn-red { background: #dc2626; color: #fff; }
   .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; display: inline-block; margin: 4px 4px 0 0; }
   .hidden { display: none !important; }
-  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
   .stat-box { background: #0a1810; border: 1px solid #1e4630; border-radius: 12px; padding: 12px; text-align: center; }
-  .stat-val { font-size: 22px; font-weight: 800; color: #4ade80; }
+  .stat-val { font-size: 22px; font-weight: bold; color: #4ade80; }
   .stat-lbl { font-size: 12px; color: #86efac; }
   .wheel-wrap { position: relative; width: 260px; height: 260px; margin: 18px auto; }
-  .pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid #fbbf24; z-index: 10; }
+  .pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid #fbbf24; z-index: 10; }
   canvas { width: 100%; height: 100%; border-radius: 50%; border: 4px solid #22c55e; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
-  .coupon-box { background: linear-gradient(135deg, #143d26, #0d2919); border: 2px dashed #4ade80; border-radius: 12px; padding: 14px; text-align: center; margin-top: 14px; }
-  .coupon-code { font-size: 22px; font-weight: 800; color: #fbbf24; letter-spacing: 2px; margin: 6px 0; }
+  .coupon { background: #0d2919; border: 2px dashed #4ade80; border-radius: 12px; padding: 14px; text-align: center; margin-top: 14px; }
+  .code { font-size: 22px; font-weight: bold; color: #fbbf24; letter-spacing: 2px; margin: 6px 0; }
   .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-  .tab { flex: 1; padding: 9px 4px; font-size: 12px; background: #0a1810; color: #86efac; border: 1px solid #1e4630; border-radius: 8px; cursor: pointer; text-align: center; }
-  .tab.active { background: #22c55e; color: #05140b; font-weight: 700; }
-  .admin-item { background: #0a1810; border: 1px solid #1e4630; border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
-  .footer-link { color: #3b6e52; font-size: 12px; text-decoration: none; margin-top: auto; padding: 12px; cursor: pointer; }
+  .tab { flex: 1; padding: 9px 4px; font-size: 12px; background: #0a1810; color: #86efac; border: 1px solid #1e4630; border-radius: 8px; text-align: center; cursor: pointer; }
+  .tab.active { background: #22c55e; color: #05140b; font-weight: bold; }
+  .item { background: #0a1810; border: 1px solid #1e4630; border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+  .footer { color: #3b6e52; font-size: 12px; margin-top: auto; padding: 12px; cursor: pointer; }
 </style>
 </head>
 <body>
-  <div id="screen-login" class="card">
+  <div id="s-login" class="card">
     <h1>🍀 Бонусный клуб</h1>
     <p>Введите ваш ник на FunPay, чтобы проверить статус постоянного покупателя и забрать скидку на повторный заказ.</p>
-    <input type="text" id="input-nick" placeholder="Ваш ник на FunPay...">
+    <input type="text" id="in-nick" placeholder="Ваш ник на FunPay...">
     <button onclick="loginUser()">Войти / Проверить статус</button>
   </div>
 
-  <div id="screen-status" class="card hidden">
-    <h2 id="status-title">⏳ Заявка на проверке</h2>
-    <p id="status-desc"></p>
-    <button class="btn-secondary" onclick="loginUser()">🔄 Обновить статус</button>
-    <button class="btn-secondary" onclick="logout()">⬅ Выйти</button>
+  <div id="s-status" class="card hidden">
+    <h2 id="st-title">⏳ Заявка на проверке</h2>
+    <p id="st-desc"></p>
+    <button class="btn-sec" onclick="loginUser()">🔄 Обновить статус</button>
+    <button class="btn-sec" onclick="logout()">⬅ Выйти</button>
   </div>
 
-  <div id="screen-cabinet" class="card hidden">
-    <h2>💚 Привет, <span id="user-nick-display"></span>!</h2>
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-val" id="user-orders">0</div>
-        <div class="stat-lbl">Завершено заказов</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="user-spins">0</div>
-        <div class="stat-lbl">Доступно рулеток</div>
-      </div>
+  <div id="s-cab" class="card hidden">
+    <h2>💚 Привет, <span id="u-nick"></span>!</h2>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-val" id="u-ord">0</div><div class="stat-lbl">Заказов</div></div>
+      <div class="stat-box"><div class="stat-val" id="u-spin">0</div><div class="stat-lbl">Рулеток</div></div>
     </div>
-    <div id="active-coupon-box" class="coupon-box hidden">
-      <div style="font-size:13px; color:#86efac;">🎉 Ваша скидка на следующий заказ: <b id="coupon-discount"></b></div>
-      <div class="coupon-code" id="coupon-code-text">FP-0000</div>
-      <div style="font-size:12px; color:#a7c9b6;" id="coupon-timer"></div>
-      <div style="font-size:11px; color:#86efac; margin-top:6px;">Напишите этот код продавцу перед оплатой на FunPay</div>
+    <div id="c-box" class="coupon hidden">
+      <div style="font-size:13px;color:#86efac;">🎉 Скидка на следующий заказ: <b id="c-disc"></b></div>
+      <div class="code" id="c-code">FP-0000</div>
+      <div style="font-size:12px;color:#a7c9b6;" id="c-time"></div>
+      <div style="font-size:11px;color:#86efac;margin-top:6px;">Напишите этот код продавцу перед оплатой на FunPay</div>
     </div>
-    <div class="wheel-wrap">
-      <div class="pointer"></div>
-      <canvas id="wheelCanvas" width="300" height="300"></canvas>
-    </div>
-    <button id="spin-btn" onclick="spinWheel()">🎰 Крутить рулетку!</button>
-    <button class="btn-secondary" onclick="loginUser()">🔄 Обновить данные</button>
-    <button class="btn-secondary" onclick="logout()">⬅ Сменить ник</button>
+    <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="300" height="300"></canvas></div>
+    <button id="btn-spin" onclick="spinWheel()">🎰 Крутить рулетку!</button>
+    <button class="btn-sec" onclick="loginUser()">🔄 Обновить данные</button>
+    <button class="btn-sec" onclick="logout()">⬅ Сменить ник</button>
   </div>
-  <div id="screen-admin-login" class="card hidden">
+  <div id="s-adm-in" class="card hidden">
     <h2>🔐 Вход для продавца</h2>
-    <input type="text" id="adm-login" placeholder="Логин">
-    <input type="password" id="adm-pass" placeholder="Пароль">
-    <button onclick="loginAdmin()">Войти в панель</button>
-    <button class="btn-secondary" onclick="showScreen('screen-login')">⬅ Назад</button>
+    <input type="text" id="a-log" placeholder="Логин">
+    <input type="password" id="a-pas" placeholder="Пароль">
+    <button onclick="loginAdm()">Войти в панель</button>
+    <button class="btn-sec" onclick="show('s-login')">⬅ Назад</button>
   </div>
 
-  <div id="screen-admin" class="card hidden" style="max-width: 520px;">
+  <div id="s-adm" class="card hidden" style="max-width:520px;">
     <h2>⚡ Панель управления</h2>
     <div class="tabs">
-      <div class="tab active" id="tab-new" onclick="switchTab('new')">🟡 Новые (<span id="cnt-new">0</span>)</div>
-      <div class="tab" id="tab-active" onclick="switchTab('active')">🔥 Купоны (<span id="cnt-active">0</span>)</div>
-      <div class="tab" id="tab-all" onclick="switchTab('all')">👥 База (<span id="cnt-all">0</span>)</div>
+      <div class="tab active" id="t-new" onclick="swTab('new')">🟡 Новые (<span id="n-new">0</span>)</div>
+      <div class="tab" id="t-act" onclick="swTab('act')">🔥 Купоны (<span id="n-act">0</span>)</div>
+      <div class="tab" id="t-all" onclick="swTab('all')">👥 База (<span id="n-all">0</span>)</div>
     </div>
-    <input type="text" id="admin-search" placeholder="🔍 Поиск по нику..." oninput="renderAdmin()">
-    <div id="admin-list">Загрузка...</div>
-    <button class="btn-secondary" onclick="showScreen('screen-login')">⬅ Выйти из админки</button>
+    <input type="text" id="a-srch" placeholder="🔍 Поиск по нику..." oninput="renAdm()">
+    <div id="a-list">Загрузка...</div>
+    <button class="btn-sec" onclick="show('s-login')">⬅ Выйти из админки</button>
   </div>
 
-  <div class="footer-link" onclick="showScreen('screen-admin-login')">Панель продавца</div>
+  <div class="footer" onclick="show('s-adm-in')">Панель продавца</div>
 
-<script type="module">
-  import { initializeApp } from "https://gstatic.com" + "firebase-app.js";
-  import { getDatabase, ref, get, set, update, remove, onValue } from "https://gstatic.com" + "firebase-database.js";
-
-  const firebaseConfig = {
+<script>
+  firebase.initializeApp({
     apiKey: "AIzaSyAuQ5XTZdkSmLe543Y8FuQaVSdIWn7Uxck",
-    authDomain: "fp-shop-743d5." + "firebaseapp.com",
-    databaseURL: "https://fp-shop-743d5-default-rtdb." + "firebaseio.com",
+    authDomain: "https://firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
     projectId: "fp-shop-743d5",
     storageBucket: "fp-shop-743d5.firebasestorage.app",
     messagingSenderId: "814766770820",
     appId: "1:814766770820:web:c0c7fd4c016f5ea30d50d1"
-  };
-
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-  const sectors =;
-  const colors = ['#15803d', '#166534', '#22c55e', '#14532d', '#16a34a', '#15803d', '#166534', '#eab308', '#14532d', '#16a34a'];
-  let currentUser = null, currentRotation = 0, allUsersData = {}, currentTab = 'new';
+  });
+  var db = firebase.database();
+  var sectors = new Array(5, 7, 8, 9, 10, 10, 11, 12, 14, 15);
+  var colors = new Array('#15803d','#166534','#22c55e','#14532d','#16a34a','#15803d','#166534','#eab308','#14532d','#16a34a');
+  var curUser = null, curRot = 0, allData = {}, curTab = 'new';
   function drawWheel() {
-    const canvas = document.getElementById('wheelCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const arc = (2 * Math.PI) / sectors.length;
+    var c = document.getElementById('wheel'); if (!c) return;
+    var ctx = c.getContext('2d'), arc = (2 * Math.PI) / sectors.length;
     ctx.clearRect(0, 0, 300, 300);
-    for (let i = 0; i < sectors.length; i++) {
-      const angle = i * arc;
+    for (var i = 0; i < sectors.length; i++) {
+      var ang = i * arc;
       ctx.beginPath(); ctx.fillStyle = colors[i]; ctx.moveTo(150, 150);
-      ctx.arc(150, 150, 148, angle, angle + arc); ctx.lineTo(150, 150); ctx.fill();
-      ctx.save(); ctx.translate(150, 150); ctx.rotate(angle + arc / 2);
-      ctx.fillStyle = "#ffffff"; ctx.font = "bold 18px sans-serif";
+      ctx.arc(150, 150, 148, ang, ang + arc); ctx.lineTo(150, 150); ctx.fill();
+      ctx.save(); ctx.translate(150, 150); ctx.rotate(ang + arc / 2);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 18px sans-serif";
       ctx.fillText(sectors[i] + "%", 75, 6); ctx.restore();
     }
   }
   drawWheel();
 
-  window.showScreen = function(id) {
-    ['screen-login', 'screen-status', 'screen-cabinet', 'screen-admin-login', 'screen-admin'].forEach(s => document.getElementById(s).classList.add('hidden'));
+  function show(id) {
+    var ids = new Array('s-login','s-status','s-cab','s-adm-in','s-adm');
+    for (var i = 0; i < ids.length; i++) document.getElementById(ids[i]).classList.add('hidden');
     document.getElementById(id).classList.remove('hidden');
   }
 
-  window.logout = function() {
-    localStorage.removeItem('fp_nick'); currentUser = null; showScreen('screen-login');
-  }
+  function logout() { localStorage.removeItem('fp_nick'); curUser = null; show('s-login'); }
 
-  window.loginUser = async function() {
-    const rawNick = document.getElementById('input-nick').value.trim();
-    if (!rawNick) return alert("Введите ваш ник на FunPay!");
-    const safeKey = rawNick.toLowerCase().replace(/[.#$[\]]/g, '_');
-    localStorage.setItem('fp_nick', rawNick);
-    try {
-      const userRef = ref(db, 'users/' + safeKey);
-      const snap = await get(userRef);
+  function loginUser() {
+    var nick = document.getElementById('in-nick').value.trim();
+    if (!nick) return alert("Введите ваш ник на FunPay!");
+    var key = nick.toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, '_');
+    localStorage.setItem('fp_nick', nick);
+    db.ref('users/' + key).once('value').then(function(snap) {
       if (!snap.exists()) {
-        const newUser = { nick: rawNick, status: 'pending', orders: 0, spins: 0, activeCoupon: null, createdAt: Date.now() };
-        await set(userRef, newUser); renderUserState(newUser);
-      } else { renderUserState(snap.val()); }
-    } catch (e) { alert("Ошибка базы данных! Проверьте, включена ли Realtime Database в Test Mode."); }
+        var u = { nick: nick, status: 'pending', orders: 0, spins: 0, coupon: null };
+        db.ref('users/' + key).set(u).then(function() { renderUser(u); });
+      } else { renderUser(snap.val()); }
+    }).catch(function(err) { alert("Ошибка базы: " + err.message); });
   }
 
-  function renderUserState(user) {
-    currentUser = user;
-    if (user.status === 'pending') {
-      document.getElementById('status-title').innerText = "⏳ Заявка на проверке";
-      document.getElementById('status-desc').innerText = `Ник "${user.nick}" впервые на сайте! Продавец проверит ваш первый заказ на FunPay. После подтверждения откроется рулетка скидок.`;
-      showScreen('screen-status');
-    } else if (user.status === 'rejected') {
-      document.getElementById('status-title').innerText = "❌ Доступ закрыт";
-      document.getElementById('status-desc').innerText = `Продавец отклонил заявку для ника "${user.nick}". Клуб доступен только после первой покупки на FunPay.`;
-      showScreen('screen-status');
-    } else if (user.status === 'approved') {
-      document.getElementById('user-nick-display').innerText = user.nick;
-      document.getElementById('user-orders').innerText = user.orders;
-      document.getElementById('user-spins').innerText = user.spins;
-      const couponBox = document.getElementById('active-coupon-box'), spinBtn = document.getElementById('spin-btn');
-      if (user.activeCoupon && user.activeCoupon.expiresAt > Date.now()) {
-        couponBox.classList.remove('hidden');
-        document.getElementById('coupon-discount').innerText = user.activeCoupon.discount + "%";
-        document.getElementById('coupon-code-text').innerText = user.activeCoupon.code;
-        const hoursLeft = Math.ceil((user.activeCoupon.expiresAt - Date.now()) / (1000 * 60 * 60));
-        document.getElementById('coupon-timer').innerText = `Осталось ~${hoursLeft} ч. на покупку со скидкой`;
-      } else { couponBox.classList.add('hidden'); }
-      spinBtn.disabled = user.spins <= 0;
-      spinBtn.innerText = user.spins > 0 ? "🎰 Крутить рулетку!" : "🔒 Прокрутка использована (ждём заказ)";
-      showScreen('screen-cabinet');
+  function renderUser(u) {
+    curUser = u;
+    if (u.status === 'pending') {
+      document.getElementById('st-title').innerText = "⏳ Заявка на проверке";
+      document.getElementById('st-desc').innerText = "Ник " + u.nick + " впервые на сайте! Продавец проверит ваш первый заказ на FunPay. После подтверждения откроется рулетка.";
+      show('s-status');
+    } else if (u.status === 'rejected') {
+      document.getElementById('st-title').innerText = "❌ Доступ закрыт";
+      document.getElementById('st-desc').innerText = "Заявка отклонена. Клуб доступен только после первой покупки на FunPay.";
+      show('s-status');
+    } else if (u.status === 'approved') {
+      document.getElementById('u-nick').innerText = u.nick;
+      document.getElementById('u-ord').innerText = u.orders;
+      document.getElementById('u-spin').innerText = u.spins;
+      var cb = document.getElementById('c-box'), sb = document.getElementById('btn-spin');
+      if (u.coupon && u.coupon.exp > Date.now()) {
+        cb.classList.remove('hidden');
+        document.getElementById('c-disc').innerText = u.coupon.disc + "%";
+        document.getElementById('c-code').innerText = u.coupon.code;
+        document.getElementById('c-time').innerText = "Осталось ~" + Math.ceil((u.coupon.exp - Date.now()) / 3600000) + " ч.";
+      } else { cb.classList.add('hidden'); }
+      sb.disabled = u.spins <= 0;
+      sb.innerText = u.spins > 0 ? "🎰 Крутить рулетку!" : "🔒 Прокрутка использована";
+      show('s-cab');
     }
   }
-    window.spinWheel = async function() {
-    if (!currentUser || currentUser.spins <= 0) return;
-    document.getElementById('spin-btn').disabled = true;
-    const winIndex = Math.floor(Math.random() * sectors.length);
-    const winDiscount = sectors[winIndex];
-    const sliceDeg = 360 / sectors.length;
-    currentRotation += 360 * 5 + (270 - (winIndex * sliceDeg + sliceDeg / 2));
-    document.getElementById('wheelCanvas').style.transform = `rotate(${currentRotation}deg)`;
-    const couponCode = "FP-" + Math.floor(1000 + Math.random() * 9000);
-    const safeKey = currentUser.nick.toLowerCase().replace(/[.#$[\]]/g, '_');
-    setTimeout(async () => {
-      const updatedData = { spins: 0, activeCoupon: { code: couponCode, discount: winDiscount, expiresAt: Date.now() + 24 * 60 * 60 * 1000 } };
-      await update(ref(db, 'users/' + safeKey), updatedData);
-      currentUser = { ...currentUser, ...updatedData };
-      alert(`🎉 Вы выиграли скидку ${winDiscount}%!\nВаш купон: ${couponCode}`);
-      renderUserState(currentUser);
+
+  function spinWheel() {
+    if (!curUser || curUser.spins <= 0) return;
+    document.getElementById('btn-spin').disabled = true;
+    var idx = Math.floor(Math.random() * sectors.length);
+    var disc = sectors[idx], deg = 360 / sectors.length;
+    curRot += 1800 + (270 - (idx * deg + deg / 2));
+    document.getElementById('wheel').style.transform = "rotate(" + curRot + "deg)";
+    var code = "FP-" + Math.floor(1000 + Math.random() * 9000);
+    var key = curUser.nick.toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, '_');
+    setTimeout(function() {
+      var upd = { spins: 0, coupon: { code: code, disc: disc, exp: Date.now() + 86400000 } };
+      db.ref('users/' + key).update(upd).then(function() {
+        curUser.spins = 0; curUser.coupon = upd.coupon;
+        alert("🎉 Скидка " + disc + "%! Ваш купон: " + code);
+        renderUser(curUser);
+      });
     }, 4100);
   }
 
-  window.loginAdmin = function() {
-    if (document.getElementById('adm-login').value.trim() === 'doverenzms' && document.getElementById('adm-pass').value.trim() === 'pro020202') {
-      showScreen('screen-admin');
-      onValue(ref(db, 'users'), (snap) => { allUsersData = snap.val() || {}; renderAdmin(); });
+  function loginAdm() {
+    if (document.getElementById('a-log').value.trim() === 'doverenzms' && document.getElementById('a-pas').value.trim() === 'pro020202') {
+      show('s-adm');
+      db.ref('users').on('value', function(snap) { allData = snap.val() || {}; renAdm(); });
     } else { alert("Неверный логин или пароль!"); }
   }
 
-  window.switchTab = function(tab) {
-    currentTab = tab;
-    ['new', 'active', 'all'].forEach(t => document.getElementById('tab-' + t).classList.remove('active'));
-    document.getElementById('tab-' + tab).classList.add('active');
-    renderAdmin();
+  function swTab(t) {
+    curTab = t;
+    document.getElementById('t-new').classList.remove('active');
+    document.getElementById('t-act').classList.remove('active');
+    document.getElementById('t-all').classList.remove('active');
+    document.getElementById('t-' + t).classList.add('active');
+    renAdm();
   }
 
-  window.renderAdmin = function() {
-    const list = document.getElementById('admin-list'), search = document.getElementById('admin-search').value.toLowerCase();
-    list.innerHTML = ''; let cntNew = 0, cntActive = 0, cntAll = 0;
-    Object.entries(allUsersData).forEach(([key, u]) => {
-      const hasActiveCoupon = u.activeCoupon && u.activeCoupon.expiresAt > Date.now();
-      if (u.status === 'pending') cntNew++;
-      if (hasActiveCoupon) cntActive++;
-      if (u.status === 'approved') cntAll++;
-      if (search && !u.nick.toLowerCase().includes(search)) return;
-      if ((currentTab === 'new' && u.status !== 'pending') || (currentTab === 'active' && !hasActiveCoupon) || (currentTab === 'all' && u.status !== 'approved')) return;
-      const div = document.createElement('div'); div.className = 'admin-item';
-      if (currentTab === 'new') {
-        div.innerHTML = `<div>👤 Ник: <b>${u.nick}</b> (Впервые)</div><div style="margin-top:8px;"><button class="btn-sm" onclick="approveUser('${key}')">✅ Подтвердить</button><button class="btn-sm btn-danger" onclick="rejectUser('${key}')">❌ Отклонить</button></div>`;
-      } else if (currentTab === 'active') {
-        div.innerHTML = `<div>👤 Ник: <b>${u.nick}</b> | Заказов: <b>${u.orders}</b></div><div style="margin:6px 0; color:#fbbf24;">🎟 Купон: <b>${u.activeCoupon.code}</b> — Скидка: <b>${u.activeCoupon.discount}%</b></div><button class="btn-sm" onclick="completeOrder('${key}', ${u.orders})">✅ Заказ выполнен (+1 заказ)</button>`;
+  function renAdm() {
+    var list = document.getElementById('a-list'), srch = document.getElementById('a-srch').value.toLowerCase();
+    list.innerHTML = ''; var cN = 0, cA = 0, cAll = 0;
+    for (var k in allData) {
+      var u = allData[k], hasC = u.coupon && u.coupon.exp > Date.now();
+      if (u.status === 'pending') cN++;
+      if (hasC) cA++;
+      if (u.status === 'approved') cAll++;
+      if (srch && u.nick.toLowerCase().indexOf(srch) === -1) continue;
+      if ((curTab === 'new' && u.status !== 'pending') || (curTab === 'act' && !hasC) || (curTab === 'all' && u.status !== 'approved')) continue;
+      var d = document.createElement('div'); d.className = 'item';
+      if (curTab === 'new') {
+        d.innerHTML = "<div>👤 Ник: <b>" + u.nick + "</b> (Впервые)</div><div style='margin-top:8px;'><button class='btn-sm' onclick=\"admAct('ok','" + k + "')\">✅ Подтвердить</button><button class='btn-sm btn-red' onclick=\"admAct('no','" + k + "')\">❌ Отклонить</button></div>";
+      } else if (curTab === 'act') {
+        d.innerHTML = "<div>👤 Ник: <b>" + u.nick + "</b> | Заказов: <b>" + u.orders + "</b></div><div style='margin:6px 0;color:#fbbf24;'>🎟 Купон: <b>" + u.coupon.code + "</b> — Скидка: <b>" + u.coupon.disc + "%</b></div><button class='btn-sm' onclick=\"admAct('done','" + k + "'," + u.orders + ")\">✅ Заказ выполнен (+1)</button>";
       } else {
-        div.innerHTML = `<div>👤 Ник: <b>${u.nick}</b> | Заказов: <b>${u.orders}</b> | Рулеток: <b>${u.spins}</b></div><div style="margin-top:8px;"><button class="btn-sm" onclick="completeOrder('${key}', ${u.orders})">➕ +1 заказ</button><button class="btn-sm btn-danger" onclick="deleteUser('${key}')">🗑 Удалить</button></div>`;
+        d.innerHTML = "<div>👤 Ник: <b>" + u.nick + "</b> | Заказов: <b>" + u.orders + "</b></div><div style='margin-top:8px;'><button class='btn-sm' onclick=\"admAct('done','" + k + "'," + u.orders + ")\">➕ +1 заказ</button><button class='btn-sm btn-red' onclick=\"admAct('del','" + k + "')\">🗑 Удалить</button></div>";
       }
-      list.appendChild(div);
-    });
-    document.getElementById('cnt-new').innerText = cntNew; document.getElementById('cnt-active').innerText = cntActive; document.getElementById('cnt-all').innerText = cntAll;
-    if (!list.innerHTML) list.innerHTML = '<p>В этой вкладке пока пусто</p>';
+      list.appendChild(d);
+    }
+    document.getElementById('n-new').innerText = cN; document.getElementById('n-act').innerText = cA; document.getElementById('n-all').innerText = cAll;
+    if (!list.innerHTML) list.innerHTML = '<p>Пусто</p>';
   }
 
-  window.approveUser = (k) => update(ref(db, 'users/' + k), { status: 'approved', orders: 1, spins: 1 });
-  window.rejectUser = (k) => update(ref(db, 'users/' + k), { status: 'rejected' });
-  window.completeOrder = (k, o) => update(ref(db, 'users/' + k), { orders: (o || 1) + 1, spins: 1, activeCoupon: null });
-  window.deleteUser = (k) => { if (confirm("Удалить из базы?")) remove(ref(db, 'users/' + k)); };
+  function admAct(type, k, ord) {
+    if (type === 'ok') db.ref('users/' + k).update({ status: 'approved', orders: 1, spins: 1 });
+    if (type === 'no') db.ref('users/' + k).update({ status: 'rejected' });
+    if (type === 'done') db.ref('users/' + k).update({ orders: (ord || 1) + 1, spins: 1, coupon: null });
+    if (type === 'del' && confirm("Удалить?")) db.ref('users/' + k).remove();
+  }
 
-  const savedNick = localStorage.getItem('fp_nick');
-  if (savedNick) document.getElementById('input-nick').value = savedNick;
-</script>
-</body>
-</html>
-
+  

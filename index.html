@@ -230,10 +230,11 @@ var colors = new Array('#15803d','#14532d','#059669','#166534','#0d9488','#14532
   }
 
   function getWeightedIndex() {
-    var r = Math.random() * 105, sum = 0;
+    var r = Math.random() * 100, sum = 0;
     for (var i = 0; i < weights.length; i++) { sum += weights[i]; if (r <= sum) return i; }
-    return 2;
+    return 1;
   }
+
 
   function spinWheel() {
     if (!curUser || curUser.spins <= 0) return;

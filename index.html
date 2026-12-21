@@ -95,7 +95,7 @@
   function dbUpd(path, data) { return fetch(dbUrl(path), { method: "PATCH", body: JSON.stringify(data) }).then(function(r) { return r.json(); }); }
   function dbDel(path) { return fetch(dbUrl(path), { method: "DELETE" }); }
 
-  var sectors =;
+  var sectors = new Array(5, 7, 8, 9, 10, 10, 11, 12, 14, 15);
   var colors = ['#15803d','#166534','#22c55e','#14532d','#16a34a','#15803d','#166534','#eab308','#14532d','#16a34a'];
   var curUser = null, curRot = 0, allData = {}, curTab = 'new';
 

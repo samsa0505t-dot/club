@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Бонусный клуб</title>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
 <style>
   * { box-sizing: border-box; font-family: sans-serif; }
   body { background: #09150e; color: #e2f5ea; margin: 0; padding: 16px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
@@ -67,6 +65,7 @@
     <button class="btn-sec" onclick="loginUser()">🔄 Обновить данные</button>
     <button class="btn-sec" onclick="logout()">⬅ Сменить ник</button>
   </div>
+
   <div id="s-adm-in" class="card hidden">
     <h2>🔐 Вход для продавца</h2>
     <input type="text" id="a-log" placeholder="Логин">
@@ -88,21 +87,18 @@
   </div>
 
   <div class="footer" onclick="show('s-adm-in')">Панель продавца</div>
-
 <script>
-  firebase.initializeApp({
-    apiKey: "AIzaSyAuQ5XTZdkSmLe543Y8FuQaVSdIWn7Uxck",
-    authDomain: "https://firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
-    projectId: "fp-shop-743d5",
-    storageBucket: "fp-shop-743d5.firebasestorage.app",
-    messagingSenderId: "814766770820",
-    appId: "1:814766770820:web:c0c7fd4c016f5ea30d50d1"
-  });
-  var db = firebase.database();
-  var sectors = new Array(5, 7, 8, 9, 10, 10, 11, 12, 14, 15);
-  var colors = new Array('#15803d','#166534','#22c55e','#14532d','#16a34a','#15803d','#166534','#eab308','#14532d','#16a34a');
+  var DB_HOST = "fp-shop-743d5-default-rtdb." + "firebaseio.com";
+  function dbUrl(path) { return "https://" + DB_HOST + "/users" + (path ? "/" + path : "") + ".json"; }
+  function dbGet(path) { return fetch(dbUrl(path)).then(function(r) { return r.json(); }); }
+  function dbSet(path, data) { return fetch(dbUrl(path), { method: "PUT", body: JSON.stringify(data) }).then(function(r) { return r.json(); }); }
+  function dbUpd(path, data) { return fetch(dbUrl(path), { method: "PATCH", body: JSON.stringify(data) }).then(function(r) { return r.json(); }); }
+  function dbDel(path) { return fetch(dbUrl(path), { method: "DELETE" }); }
+
+  var sectors =;
+  var colors = ['#15803d','#166534','#22c55e','#14532d','#16a34a','#15803d','#166534','#eab308','#14532d','#16a34a'];
   var curUser = null, curRot = 0, allData = {}, curTab = 'new';
+
   function drawWheel() {
     var c = document.getElementById('wheel'); if (!c) return;
     var ctx = c.getContext('2d'), arc = (2 * Math.PI) / sectors.length;
@@ -119,8 +115,7 @@
   drawWheel();
 
   function show(id) {
-    var ids = new Array('s-login','s-status','s-cab','s-adm-in','s-adm');
-    for (var i = 0; i < ids.length; i++) document.getElementById(ids[i]).classList.add('hidden');
+    ['s-login','s-status','s-cab','s-adm-in','s-adm'].forEach(function(x) { document.getElementById(x).classList.add('hidden'); });
     document.getElementById(id).classList.remove('hidden');
   }
 
@@ -131,15 +126,16 @@
     if (!nick) return alert("Введите ваш ник на FunPay!");
     var key = nick.toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, '_');
     localStorage.setItem('fp_nick', nick);
-    db.ref('users/' + key).once('value').then(function(snap) {
-      if (!snap.exists()) {
+    dbGet(key).then(function(data) {
+      if (!data) {
         var u = { nick: nick, status: 'pending', orders: 0, spins: 0, coupon: null };
-        db.ref('users/' + key).set(u).then(function() { renderUser(u); });
-      } else { renderUser(snap.val()); }
-    }).catch(function(err) { alert("Ошибка базы: " + err.message); });
+        dbSet(key, u).then(function() { renderUser(u); });
+      } else if (data.error) {
+        alert("Ошибка базы: включите Test Mode в Realtime Database!");
+      } else { renderUser(data); }
+    }).catch(function() { alert("Не удалось связаться с базой Firebase!"); });
   }
-
-  function renderUser(u) {
+   function renderUser(u) {
     curUser = u;
     if (u.status === 'pending') {
       document.getElementById('st-title').innerText = "⏳ Заявка на проверке";
@@ -177,7 +173,7 @@
     var key = curUser.nick.toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, '_');
     setTimeout(function() {
       var upd = { spins: 0, coupon: { code: code, disc: disc, exp: Date.now() + 86400000 } };
-      db.ref('users/' + key).update(upd).then(function() {
+      dbUpd(key, upd).then(function() {
         curUser.spins = 0; curUser.coupon = upd.coupon;
         alert("🎉 Скидка " + disc + "%! Ваш купон: " + code);
         renderUser(curUser);
@@ -187,25 +183,27 @@
 
   function loginAdm() {
     if (document.getElementById('a-log').value.trim() === 'doverenzms' && document.getElementById('a-pas').value.trim() === 'pro020202') {
-      show('s-adm');
-      db.ref('users').on('value', function(snap) { allData = snap.val() || {}; renAdm(); });
+      show('s-adm'); loadAdm();
     } else { alert("Неверный логин или пароль!"); }
+  }
+
+  function loadAdm() {
+    dbGet("").then(function(data) { allData = (data && !data.error) ? data : {}; renAdm(); });
   }
 
   function swTab(t) {
     curTab = t;
-    document.getElementById('t-new').classList.remove('active');
-    document.getElementById('t-act').classList.remove('active');
-    document.getElementById('t-all').classList.remove('active');
+    ['new','act','all'].forEach(function(x) { document.getElementById('t-' + x).classList.remove('active'); });
     document.getElementById('t-' + t).classList.add('active');
-    renAdm();
+    loadAdm();
   }
 
   function renAdm() {
     var list = document.getElementById('a-list'), srch = document.getElementById('a-srch').value.toLowerCase();
     list.innerHTML = ''; var cN = 0, cA = 0, cAll = 0;
     for (var k in allData) {
-      var u = allData[k], hasC = u.coupon && u.coupon.exp > Date.now();
+      var u = allData[k]; if (!u || !u.nick) continue;
+      var hasC = u.coupon && u.coupon.exp > Date.now();
       if (u.status === 'pending') cN++;
       if (hasC) cA++;
       if (u.status === 'approved') cAll++;
@@ -226,10 +224,17 @@
   }
 
   function admAct(type, k, ord) {
-    if (type === 'ok') db.ref('users/' + k).update({ status: 'approved', orders: 1, spins: 1 });
-    if (type === 'no') db.ref('users/' + k).update({ status: 'rejected' });
-    if (type === 'done') db.ref('users/' + k).update({ orders: (ord || 1) + 1, spins: 1, coupon: null });
-    if (type === 'del' && confirm("Удалить?")) db.ref('users/' + k).remove();
+    var p = Promise.resolve();
+    if (type === 'ok') p = dbUpd(k, { status: 'approved', orders: 1, spins: 1 });
+    if (type === 'no') p = dbUpd(k, { status: 'rejected' });
+    if (type === 'done') p = dbUpd(k, { orders: (ord || 1) + 1, spins: 1, coupon: null });
+    if (type === 'del' && confirm("Удалить?")) p = dbDel(k);
+    p.then(function() { setTimeout(loadAdm, 300); });
   }
 
-  
+  var saved = localStorage.getItem('fp_nick');
+  if (saved) document.getElementById('in-nick').value = saved;
+</script>
+</body>
+</html>
+

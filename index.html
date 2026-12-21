@@ -216,3 +216,104 @@
       show('s-cab');
     }
   }
+  function sendIdea() {
+    var txt = document.getElementById('idea-text').value.trim();
+    if (!txt) return alert("Напишите текст вашего предложения!");
+    var key = curUser.nick.toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, '_');
+    dbUpd(key, { idea: txt }).then(function() {
+      curUser.idea = txt;
+      document.getElementById('idea-text').value = "";
+      document.getElementById('idea-panel').classList.add('hidden');
+      alert("💡 Спасибо! Ваше предложение отправлено продавцу.");
+    });
+  }
+
+  function getWeightedIndex() {
+    var r = Math.random() * 105, sum = 0;
+    for (var i = 0; i < weights.length; i++) { sum += weights[i]; if (r <= sum) return i; }
+    return 2;
+  }
+
+  function spinWheel() {
+    if (!curUser || curUser.spins <= 0) return;
+    document.getElementById('btn-spin').disabled = true;
+    var idx = getWeightedIndex(), disc = sectors[idx], deg = 360 / sectors.length;
+    curRot += 2160 + (270 - (idx * deg + deg / 2));
+    document.getElementById('wheel').style.transform = "rotate(" + curRot + "deg)";
+    var ticks = 0, tickInt = setInterval(function() { playTone(600,'sine',0.04,0.06); ticks++; if (ticks > 28) clearInterval(tickInt); }, 140);
+    var key = curUser.nick.toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, '_');
+    setTimeout(function() {
+      if (disc === 0) {
+        soundLose();
+        dbUpd(key, { spins: curUser.spins - 1 }).then(function() {
+          curUser.spins -= 1; alert("💨 Выпал сектор ПУСТО! Попробуйте в следующий раз."); renderUser(curUser);
+        });
+      } else {
+        soundWin(); launchConfetti();
+        var code = "FP-" + Math.floor(1000 + Math.random() * 9000);
+        var upd = { spins: curUser.spins - 1, coupon: { code: code, disc: disc, exp: Date.now() + 86400000 } };
+        dbUpd(key, upd).then(function() {
+          curUser.spins -= 1; curUser.coupon = upd.coupon; alert("🎉 ПОЗДРАВЛЯЕМ! Выпала скидка " + disc + "%!\nКупон: " + code); renderUser(curUser);
+        });
+      }
+    }, 4600);
+  }
+
+  function loginAdm() {
+    if (document.getElementById('a-log').value.trim() === 'doverenzms' && document.getElementById('a-pas').value.trim() === 'pro020202') {
+      show('s-adm'); loadAdm();
+    } else { alert("Неверный логин или пароль!"); }
+  }
+  function loadAdm() { dbGet("").then(function(d) { allData = (d && !d.error) ? d : {}; renAdm(); }); }
+  function swTab(t) {
+    curTab = t;
+    var tabs = new Array('new','idea','act','all');
+    for (var i = 0; i < tabs.length; i++) document.getElementById('t-' + tabs[i]).classList.remove('active');
+    document.getElementById('t-' + t).classList.add('active'); loadAdm();
+  }
+
+  function renAdm() {
+    var list = document.getElementById('a-list'), srch = document.getElementById('a-srch').value.toLowerCase();
+    list.innerHTML = ''; var cN = 0, cI = 0, cA = 0, cAll = 0;
+    for (var k in allData) {
+      var u = allData[k]; if (!u || !u.nick) continue;
+      var hasC = u.coupon && u.coupon.exp > Date.now();
+      var hasI = u.idea && u.idea.length > 0;
+      if (u.status === 'pending') cN++;
+      if (hasI) cI++;
+      if (hasC) cA++;
+      if (u.status === 'approved') cAll++;
+      if (srch && u.nick.toLowerCase().indexOf(srch) === -1) continue;
+      if ((curTab === 'new' && u.status !== 'pending') || (curTab === 'idea' && !hasI) || (curTab === 'act' && !hasC) || (curTab === 'all' && u.status !== 'approved')) continue;
+      var d = document.createElement('div'); d.className = 'item';
+      if (curTab === 'new') {
+        d.innerHTML = "<div>👤 Ник: <b>" + u.nick + "</b> (Впервые)</div><div style='margin-top:8px;'><button class='btn-sm' onclick=\"admAct('ok','" + k + "')\">✅ Подтвердить</button><button class='btn-sm btn-red' onclick=\"admAct('no','" + k + "')\">❌ Отклонить</button></div>";
+      } else if (curTab === 'idea') {
+        d.innerHTML = "<div>💡 От <b>" + u.nick + "</b>:</div><div style='margin:6px 0;color:#ecfdf5;background:#0f2419;padding:8px;border-radius:8px;'>" + u.idea + "</div><div><button class='btn-sm' onclick=\"admAct('idea_ok','" + k + "',0," + (u.spins||0) + ")\">🎁 Наградить (+1 попытка)</button><button class='btn-sm btn-red' onclick=\"admAct('idea_no','" + k + "')\">🗑 Закрыть</button></div>";
+      } else if (curTab === 'act') {
+        d.innerHTML = "<div>👤 Ник: <b>" + u.nick + "</b> | Заказов: <b>" + u.orders + "</b></div><div style='margin:6px 0;color:#fbbf24;'>🎟 Купон: <b>" + u.coupon.code + "</b> — Скидка: <b>" + u.coupon.disc + "%</b></div><button class='btn-sm' onclick=\"admAct('done','" + k + "'," + u.orders + "," + (u.spins||0) + ")\">✅ Заказ выполнен (+1)</button>";
+      } else {
+        d.innerHTML = "<div>👤 Ник: <b>" + u.nick + "</b> | Заказов: <b>" + u.orders + "</b> | Попыток: <b>" + (u.spins||0) + "</b></div><div style='margin-top:8px;'><button class='btn-sm' onclick=\"admAct('done','" + k + "'," + u.orders + "," + (u.spins||0) + ")\">➕ +1 заказ</button><button class='btn-sm btn-red' onclick=\"admAct('del','" + k + "')\">🗑 Удалить</button></div>";
+      }
+      list.appendChild(d);
+    }
+    document.getElementById('n-new').innerText = cN; document.getElementById('n-idea').innerText = cI; document.getElementById('n-act').innerText = cA; document.getElementById('n-all').innerText = cAll;
+    if (!list.innerHTML) list.innerHTML = '<p>Пусто</p>';
+  }
+
+  function admAct(type, k, ord, sp) {
+    var p = Promise.resolve();
+    if (type === 'ok') p = dbUpd(k, { status: 'approved', orders: 1, spins: 1 });
+    if (type === 'no') p = dbUpd(k, { status: 'rejected' });
+    if (type === 'idea_ok') p = dbUpd(k, { idea: "", spins: (sp || 0) + 1 });
+    if (type === 'idea_no') p = dbUpd(k, { idea: "" });
+    if (type === 'done') p = dbUpd(k, { orders: (ord || 1) + 1, spins: (sp || 0) + 1, coupon: null });
+    if (type === 'del' && confirm("Удалить?")) p = dbDel(k);
+    p.then(function() { setTimeout(loadAdm, 300); });
+  }
+
+  var saved = localStorage.getItem('fp_nick');
+  if (saved) document.getElementById('in-nick').value = saved;
+</script>
+</body>
+</html>
